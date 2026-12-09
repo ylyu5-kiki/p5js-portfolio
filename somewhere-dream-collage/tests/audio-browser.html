@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>p5.sound integration check</title>
+<style>body{font:16px system-ui;margin:32px;background:#142133;color:#fff}button{padding:12px;margin:6px}pre{white-space:pre-wrap}</style>
+<h1>p5.sound integration check</h1>
+<p>Development fixture. Synthesizes the same ambience as the prototype; no microphone is used.</p>
+<button id="start">Start</button><button id="toggle">Toggle sound</button>
+<button id="lucid">Lucid</button><button id="waking">Waking 25%</button><button id="silent-waking">Waking 0%</button>
+<button id="hide">Simulate hidden</button><button id="show">Simulate visible</button><button id="dispose">Dispose</button>
+<p id="audible" hidden>Audio signal detected</p><p id="silent" hidden>Audio signal silent</p>
+<pre id="report">Waiting for user action</pre>
+<script type="module">
+import { DreamAudio } from '../ambient-audio.js?v=20261209-fist-1';
+let meter, message = '', enabled = false;
+const audio = new DreamAudio((active, error) => {
+  enabled = active; message = error || '';
+  if (active && !meter) {
+    meter = new audio.runtime.P5.Amplitude(0);
+    meter.setInput(audio.master);
+  }
+});
+document.querySelector('#start').onclick = () => void audio.unlock();
+document.querySelector('#toggle').onclick = () => void audio.toggle();
+document.querySelector('#lucid').onclick = () => audio.update('lucid');
+document.querySelector('#waking').onclick = () => audio.update('waking', .25);
+document.querySelector('#silent-waking').onclick = () => audio.update('waking', 0);
+document.querySelector('#hide').onclick = () => void audio.setHidden(true);
+document.querySelector('#show').onclick = () => void audio.setHidden(false);
+document.querySelector('#dispose').onclick = () => { meter?.dispose(); meter = null; audio.dispose(); };
+setInterval(() => {
+  const rms = meter?.getLevel() || 0;
+  document.querySelector('#audible').hidden = !(rms > .00001 && enabled && !audio.muted && !audio.hidden);
+  document.querySelector('#silent').hidden = !(rms < .00001 && audio.started);
+  document.querySelector('#report').textContent = JSON.stringify({
+    engine: 'p5.sound', context: audio.context?.state || 'none', enabled,
+    muted: audio.muted, hidden: audio.hidden, stage: audio.stage, clarity: audio.clarity,
+    sources: audio.sources.length, nodes: audio.nodes.length, rms,
+    targetLevel: audio.lastTarget, cutoff: audio.lastFrequency, message,
+    coreScripts: document.querySelectorAll('script[data-p5-library="p5"]').length,
+    soundScripts: document.querySelectorAll('script[data-p5-library="p5.sound"]').length
+  }, null, 2);
+}, 100);
+</script>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Somewhere</title>
+  <link rel="stylesheet" href="style.css?v=20261209-fist-1">
+</head>
+<body class="loading paper-mode awaiting-start" data-stage="sleep">
+  <section id="start-screen" aria-label="Start the dream">
+    <button id="start" class="icon-button" data-icon="begin" aria-label="Start with camera" title="Start with camera" disabled></button>
+  </section>
+  <div id="workspace" inert>
+  <main id="world" aria-label="Dream collage canvas"><canvas id="atmosphere" aria-hidden="true"></canvas><canvas id="collage" aria-label="Select a fragment to move, resize or rotate it"></canvas></main>
+  <div class="grain" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div>
+  <nav class="main-dock" aria-label="Creative tools">
+    <button id="library-toggle" class="icon-button" data-icon="fragments" aria-label="Close fragments" title="Close fragments" aria-controls="library" aria-expanded="true"></button>
+    <button id="sky" class="icon-button" data-icon="palette" aria-label="Choose a mood" title="Choose a mood" aria-controls="mood-menu" aria-expanded="false"></button>
+    <button id="camera" class="icon-button" data-icon="hand" aria-label="Enable hand tracking" title="Enable hand tracking"></button>
+    <button id="sound" class="icon-button" data-icon="muted" aria-label="Enable ambient sound" title="Enable ambient sound" aria-pressed="false"></button>
+    <button id="gesture-help" class="icon-button" data-icon="help" aria-label="Gesture guide" title="Gesture guide" aria-expanded="false" aria-controls="gesture-guide"></button>
+    <button id="tools-toggle" class="icon-button" data-icon="more" aria-label="Show backup tools" title="Show backup tools" aria-expanded="false"></button>
+  </nav>
+  <nav class="file-dock" aria-label="Save and restore">
+    <button id="restore" class="icon-button" data-icon="restore" aria-label="Restore local draft" title="Restore local draft" hidden></button>
+    <button id="save" class="icon-button" data-icon="save" aria-label="Save image" title="Save image" disabled></button>
+    <button id="wake" class="icon-button" data-icon="wake" aria-label="Wake after saving" title="Save the current image before waking" disabled></button>
+    <button id="focus" class="icon-button" data-icon="focus" aria-label="Hide controls" title="Hide controls" aria-pressed="false"></button>
+  </nav>
+  <aside id="library" aria-label="Fragments">
+    <button id="asset-prev" class="page-button icon-button" data-page="-1" data-icon="left" aria-label="Previous fragments" title="Previous fragments" disabled></button>
+    <div class="asset-page"><div id="asset-grid"></div><div id="asset-empty" hidden aria-label="No matching fragments" data-icon="fragments"></div></div>
+    <button id="asset-next" class="page-button icon-button" data-page="1" data-icon="right" aria-label="Next fragments" title="Next fragments" disabled></button>
+    <div class="library-footer">
+      <div id="page-dots" aria-hidden="true"></div>
+      <div id="paper-swatches" aria-label="Background papers"></div>
+      <button id="library-options" class="icon-button compact" data-icon="layers" aria-label="Fragment collections" title="Fragment collections" aria-expanded="false" aria-controls="material-groups"></button>
+      <button id="import" class="icon-button compact" data-icon="upload" aria-label="Import images" title="Import PNG, JPG or WebP images, up to 4 MB each"></button>
+    </div>
+    <div id="material-groups" hidden aria-label="Fragment collections">
+      <button data-set="batch02" aria-label="Add the second collection" title="Add the second collection"><img src="assets/dream-goldfish.png" alt=""></button>
+      <button data-set="batch03" aria-label="Add the third collection" title="Add the third collection"><img src="assets/dream-whale.png" alt=""></button>
+      <button data-set="batch04" aria-label="Add the fourth collection" title="Add the fourth collection"><img src="assets/dream-wings.png" alt=""></button>
+    </div>
+    <input id="asset-search" type="search" aria-label="Search fragments" hidden>
+    <select id="material-set" aria-label="Selected collection" hidden><option value="batch04">Fourth collection</option><option value="batch03">Third collection</option><option value="batch02">Second collection</option></select>
+    <button id="add-set" hidden aria-label="Add selected collection" disabled></button>
+    <input id="upload" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+  </aside>
+  <aside id="mood-menu" hidden aria-label="Mood backgrounds"></aside>
+  <aside id="selection-halo" hidden aria-label="Sticker adjustment ring" data-expanded="false">
+    <svg id="halo-outline" aria-hidden="true"><ellipse/><path/></svg>
+    <div id="layer-controls" aria-label="Layer order">
+      <button id="forward" class="icon-button" data-icon="front" aria-label="Bring to front" title="Bring to front" disabled></button>
+      <button id="backward" class="icon-button" data-icon="back" aria-label="Send to back" title="Send to back" disabled></button>
+    </div>
+    <button id="halo-more" class="icon-button" data-icon="more" aria-label="More sticker adjustments" title="More sticker adjustments" aria-expanded="false" aria-controls="selection"></button>
+    <div id="selection" hidden aria-label="Precise sticker adjustments">
+      <button id="smaller" class="icon-button" data-icon="minus" aria-label="Make smaller" title="Make smaller"></button>
+      <button id="larger" class="icon-button" data-icon="plus" aria-label="Make larger" title="Make larger"></button>
+      <button id="rotate-left" class="icon-button" data-icon="rotateLeft" aria-label="Rotate left" title="Rotate left"></button>
+      <button id="rotate-right" class="icon-button" data-icon="rotateRight" aria-label="Rotate right" title="Rotate right"></button>
+      <button id="flip" class="icon-button" data-icon="flip" aria-label="Flip fragment" title="Flip fragment"></button>
+      <button id="duplicate" class="icon-button" data-icon="copy" aria-label="Duplicate fragment" title="Duplicate fragment"></button>
+      <button id="delete" class="icon-button" data-icon="trash" aria-label="Remove fragment" title="Remove fragment"></button>
+    </div>
+  </aside>
+  <div id="trash-zone" hidden aria-label="Drop here to remove"><span data-icon="trash"></span><span id="trash-label" class="sr-only" role="status"></span></div>
+  <aside id="gesture-guide" hidden aria-label="Gesture guide">
+    <button id="guide-close" class="icon-button compact" data-icon="close" aria-label="Close gesture guide" title="Close gesture guide"></button>
+    <div class="gesture-row" role="img" aria-label="Open both palms for half a second to show all fragments"><span data-icon="hand"></span><span data-icon="plus"></span><span data-icon="hand"></span></div>
+    <div class="gesture-row" role="img" aria-label="Bring two open palms together, then pause, to fold the collection away"><span data-icon="hand"></span><span data-icon="fold"></span><span data-icon="hand"></span></div>
+    <div class="gesture-row" role="img" aria-label="Hover one hand over a fragment for one second. A countdown selects it, then a brief lock prevents repeats"><span data-icon="hand"></span><span data-icon="right"></span><span data-icon="lock"></span></div>
+    <div class="gesture-row" role="img" aria-label="After the lock clears, turn one open palm over the selected fragment to rotate it"><span data-icon="hand"></span><span data-icon="right"></span><span data-icon="rotateRight"></span></div>
+    <div class="gesture-row" role="img" aria-label="Hold one fist over the selected sticker or empty canvas for 0.7 seconds to mirror the sticker. Open your hand before flipping again"><span data-icon="fist"></span><span data-icon="timer"></span><span data-icon="flip"></span></div>
+    <div class="gesture-row" role="img" aria-label="Pinch a fragment, move it, then release to place"><span data-icon="pinch"></span><span data-icon="right"></span><span data-icon="move"></span></div>
+    <div class="gesture-row" role="img" aria-label="Pinch with both hands to resize and rotate"><span data-icon="pinch"></span><span data-icon="expand"></span><span data-icon="pinch"></span></div>
+    <div class="gesture-row" role="img" aria-label="Hold a sticker with a pinch and open the other palm below and near the holding hand. Lift up and pause for front, or press down and pause for back"><span data-icon="pinch"></span><span data-icon="front"></span><span data-icon="back"></span></div>
+    <div class="gesture-row" role="img" aria-label="Hold a V sign over the selected sticker for 0.8 seconds to delete it. Move away to cancel. Undo restores it"><span data-icon="peace"></span><span data-icon="timer"></span><span data-icon="trash"></span></div>
+    <div class="gesture-row" role="img" aria-label="Drag a fragment into the bin, then release to remove"><span data-icon="pinch"></span><span data-icon="right"></span><span data-icon="trash"></span></div>
+    <div class="guide-actions"><button id="effects-toggle" class="icon-button" data-icon="stars" aria-label="Toggle star trails" title="Toggle star trails" aria-pressed="true"></button><button id="preview-stars" class="icon-button" data-icon="plus" aria-label="Preview star trails" title="Preview star trails"></button></div>
+  </aside>
+  <nav class="history-dock" aria-label="History"><button id="undo" class="icon-button" data-icon="undo" aria-label="Undo" title="Undo" disabled></button><button id="reset" class="icon-button" data-icon="reset" aria-label="Start a new dream" title="Start a new dream"></button></nav>
+  <video id="webcam" autoplay playsinline muted aria-label="Mirrored camera preview" hidden></video>
+  <div id="hand-cursor" hidden></div><div id="second-hand-cursor" hidden></div><div id="gesture-action" class="sr-only" hidden></div>
+  <div id="gesture-feedback" class="interaction-ring" hidden aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="ring-track" cx="32" cy="32" r="28"/><circle class="ring-progress" cx="32" cy="32" r="28" pathLength="1"/></svg><span id="gesture-countdown"></span><span id="gesture-feedback-icon"></span></div>
+  <div id="selection-feedback" class="interaction-ring" hidden aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="ring-track" cx="32" cy="32" r="28"/><circle class="ring-progress" cx="32" cy="32" r="28" pathLength="1"/></svg><span></span></div>
+  <div class="sr-only" aria-live="polite" aria-atomic="true"><span id="status">Preparing the canvas</span><span id="camera-state">Mouse mode</span><span id="draft-state">Editable drafts stay on this device</span><span id="save-state"></span><span id="asset-page-number"></span><span id="asset-total"></span><span id="count"></span><span id="selected-name"></span><span id="selected-size"></span><span id="theme-name"></span><span id="stage-number"></span><span id="stage-english"></span><span id="stage-chinese"></span><span id="asset-loading">Loading fragments</span></div>
+  </div>
+  <script type="module" src="app.js?v=20261209-fist-1"></script>
+</body>
+</html>
