@@ -2,8 +2,9 @@ const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const angularDistance = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
 // Each action prefers a familiar position, but stays reachable around edge stickers.
+const LAYER_ACTIONS = [{ id: 'forward', angle: -90 }, { id: 'backward', angle: 90 }];
 export const HALO_ACTIONS = [
-  { id: 'forward', angle: -90 }, { id: 'backward', angle: 90 }, { id: 'halo-more', angle: 0 },
+  ...LAYER_ACTIONS,
   { id: 'duplicate', angle: -145 }, { id: 'flip', angle: 180 }, { id: 'delete', angle: 145 },
   { id: 'smaller', angle: -40 }, { id: 'larger', angle: 40 },
   { id: 'rotate-left', angle: -115 }, { id: 'rotate-right', angle: 115 },
@@ -21,7 +22,7 @@ export function layoutSelectionHalo(item, aspect, width, height, { expanded = fa
   const ry = Math.min(maxRy, Math.max(expanded ? 180 : 120, boundsHeight / 2 + clearance));
   const cx = clamp(item.x * width, rx + margin, width - rx - margin);
   const cy = clamp(item.y * height, ry + margin, height - ry - margin);
-  const placed = [], actions = expanded ? HALO_ACTIONS : HALO_ACTIONS.slice(0, 3);
+  const placed = [], actions = expanded ? HALO_ACTIONS : LAYER_ACTIONS;
   const allowed = point => point.x >= margin && point.x <= width - margin && point.y >= margin && point.y <= height - margin &&
     !obstacles.some(rect => point.x + half + 5 > rect.left && point.x - half - 5 < rect.right &&
       point.y + half + 5 > rect.top && point.y - half - 5 < rect.bottom) &&

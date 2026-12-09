@@ -8,7 +8,7 @@ import { drawMoodBackground, moodPreview } from './mood-backgrounds.mjs?v=202612
 import { icon, mountIcons } from './ui-icons.mjs?v=20261209-selection-1';
 import { gestureControlFromElement, activateGestureControl } from './gesture-controls.mjs?v=20261209-selection-1';
 
-import { HALO_ACTIONS, layoutSelectionHalo } from './selection-halo.mjs?v=20261209-selection-1';
+import { HALO_ACTIONS, layoutSelectionHalo } from './selection-halo.mjs?v=20261209-layer-ring-1';
 import { startHandCamera } from './camera-startup.mjs?v=20261209-selection-1';
 
 // 1. 每个素材是独立的图片；每个拼贴实例只记录位置、尺度、角度和层级。
@@ -292,25 +292,25 @@ function setSelectedLayer(front, held = false) {
 }
 $('#forward').onclick = () => setSelectedLayer(true);
 $('#backward').onclick = () => setSelectedLayer(false);
-$('#tools-toggle').onclick = () => {
-  const open = !document.body.classList.contains('fallback-tools');
+function setBackupTools(open) {
   document.body.classList.toggle('fallback-tools', open);
   $('#tools-toggle').setAttribute('aria-expanded', String(open));
   labelButton('#tools-toggle', open ? 'Hide backup tools' : 'Show backup tools');
+  setHaloExpanded(open);
+  refreshSelection();
+}
+$('#tools-toggle').onclick = () => {
   closeMoodMenu();
+  setBackupTools(!document.body.classList.contains('fallback-tools'));
 };
 function setHaloExpanded(open) {
   haloExpanded = open; haloLayoutKey = '';
   $('#selection-halo').dataset.expanded = String(open);
-  $('#halo-more').setAttribute('aria-expanded', String(open));
-  $('#halo-more').innerHTML = icon(open ? 'close' : 'more');
-  labelButton('#halo-more', open ? 'Fewer sticker adjustments' : 'More sticker adjustments');
   if (!open && trayFoldedForHalo) {
     trayFoldedForHalo = false;
     setLibraryOpen(true);
   }
 }
-$('#halo-more').onclick = () => { setHaloExpanded(!haloExpanded); refreshSelection(); };
 function duplicateSelected() {
   const item = current(); if (!item || items.length >= 40 || sequence.stage === 'waking') return;
   remember(); const copy = { ...item, id: crypto.randomUUID(), x: clamp(item.x + .04, 0, 1), y: clamp(item.y + .03, 0, 1), born: performance.now() };
@@ -357,6 +357,10 @@ function setLibraryOpen(open) {
   $('#library').inert = !open;
   if (open) { closeMoodMenu(); closeGestureGuide(); }
   else { $('#material-groups').hidden = true; $('#library-options').setAttribute('aria-expanded', 'false'); }
+  if (!open && !haloExpanded && current() && document.body.classList.contains('fallback-tools')) {
+    setHaloExpanded(true);
+    refreshSelection();
+  }
 }
 $('#sky').onclick = () => {
   const open = $('#mood-menu').hidden;
@@ -594,8 +598,8 @@ const video = $('#webcam'), handCursor = $('#hand-cursor');
 function stopCamera() {
   cameraGeneration++; stream?.getTracks().forEach(track => track.stop()); stream = null;
   video.srcObject = null; video.hidden = true; cameraActive = false; handCursor.hidden = true;
-  document.body.classList.remove('hand-mode', 'fallback-tools');
-  $('#tools-toggle').setAttribute('aria-expanded', 'false'); labelButton('#tools-toggle', 'Show backup tools');
+  document.body.classList.remove('hand-mode');
+  setBackupTools(false);
   pinchHeld = false; primaryLabel = null; scaling = null; handPoint = null; awaitRelease = false; release(); resetGestureState();
   labelButton('#camera', 'Enable hand tracking'); $('#camera').setAttribute('aria-pressed', 'false'); $('#camera-state').textContent = 'Mouse mode';
   document.querySelectorAll('.gesture-hover').forEach(el => el.classList.remove('gesture-hover'));
@@ -629,7 +633,7 @@ function startCamera() {
       if (!requested || generation !== cameraGeneration) return false;
       cameraActive = true; lastVideoTime = -1; awaitRelease = true; grabIntent.reset(); pageTurn.reset();
       document.body.classList.add('hand-mode');
-      document.body.classList.remove('fallback-tools'); $('#tools-toggle').setAttribute('aria-expanded', 'false'); labelButton('#tools-toggle', 'Show backup tools');
+      setBackupTools(false);
       labelButton('#camera', 'Disable hand tracking'); $('#camera').setAttribute('aria-pressed', 'true');
       $('#camera-state').textContent = 'Hover for one second to select. Open both palms to show fragments';
       return true;
@@ -890,8 +894,10 @@ const stageNames = { sleep: ['01', 'Falling Asleep', 'Falling asleep'], forming:
 let renderedStage = null;
 function refreshSelection() {
   const item = current(), hidden = !item || Boolean(dragged) || sequence.stage === 'waking' || restoring || focusMode || !experienceStarted;
-  if (!item && trayFoldedForHalo) setHaloExpanded(false);
-  if (item && lastHaloItem !== item.id) { lastHaloItem = item.id; setHaloExpanded(false); }
+  if (lastHaloItem !== (item?.id ?? null)) {
+    lastHaloItem = item?.id ?? null;
+    setHaloExpanded(Boolean(item) && document.body.classList.contains('fallback-tools'));
+  }
   $('#selection-halo').hidden = hidden;
   $('#selection').hidden = hidden || !haloExpanded; $('#layer-controls').hidden = hidden;
   $('#forward').disabled = hidden || items.at(-1) === item;

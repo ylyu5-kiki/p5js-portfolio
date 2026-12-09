@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { layoutSelectionHalo } from '../selection-halo.mjs';
 
-test('the quiet ring has only front, back and more; expanded adjustments stay local', () => {
+test('the default ring has only layer controls and backup tools expose all sticker adjustments', () => {
   const item = { x: .5, y: .4, size: .3, rotation: 0 };
   const closed = layoutSelectionHalo(item, 1, 1280, 720);
-  assert.deepEqual(closed.controls.map(c => c.id), ['forward', 'backward', 'halo-more']);
+  assert.deepEqual(closed.controls.map(c => c.id), ['forward', 'backward']);
   assert.ok(Math.abs(closed.cx - 640) < 1);
   const expanded = layoutSelectionHalo(item, 1, 1280, 720, { expanded: true });
-  assert.equal(expanded.controls.length, 10);
-  assert.ok(expanded.controls.some(c => c.id === 'flip'));
-  assert.ok(expanded.controls.some(c => c.id === 'rotate-left'));
+  assert.deepEqual(expanded.controls.map(c => c.id), [
+    'forward', 'backward', 'duplicate', 'flip', 'delete', 'smaller', 'larger', 'rotate-left', 'rotate-right',
+  ]);
 });
 
 test('the ring follows position and accounts for a rotated sticker footprint', () => {
@@ -31,7 +31,7 @@ for (const [width, height] of [[1280, 720], [850, 650], [390, 844]]) test(`all e
   for (const [x, y, size, rotation] of [[.61, .34, .32, 0], [.03, .05, .12, 1], [.98, .95, .6, 1]]) {
     const layout = layoutSelectionHalo({ x, y, size, rotation }, .7, width, height, { expanded: true, obstacles });
     assert.equal(layout.size, width <= 650 ? 56 : 68);
-    assert.equal(layout.controls.length, 10, `all controls at ${x},${y}`);
+    assert.equal(layout.controls.length, 9, `all controls at ${x},${y}`);
     for (const point of layout.controls) {
       const half = layout.size / 2;
       assert.ok(point.x - half >= 0 && point.x + half <= width && point.y - half >= 0 && point.y + half <= height);
