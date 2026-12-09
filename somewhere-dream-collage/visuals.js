@@ -1,6 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import { MOODS } from './mood-backgrounds.mjs?v=20261209-fist-1';
-import { loadP5 } from './p5-runtime.mjs?v=20261209-fist-1';
+import { MOODS } from './mood-backgrounds.mjs?v=20261209-selection-1';
+import { loadP5 } from './p5-runtime.mjs?v=20261209-selection-1';
 
 // 视觉参数集中放在这里。改颜色不必去找动画或手势代码。
 export const THEMES = MOODS;

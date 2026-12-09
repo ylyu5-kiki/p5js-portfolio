@@ -9,12 +9,11 @@ function hover(dwell, input, from, until) {
   return result;
 }
 
-test('a steady one-second hover selects once and starts a 900 ms lock', () => {
+test('a steady one-second hover selects exactly one copy', () => {
   const dwell = new DwellSelection();
   assert.equal(hover(dwell, sample(), 0, 950).action, null);
   const chosen = dwell.update(sample(), 1000);
-  assert.equal(chosen.action, 'asset:door'); assert.equal(chosen.remainingLock, 900);
-  assert.equal(dwell.isLocked(1899), true); assert.equal(dwell.isLocked(1900), false);
+  assert.equal(chosen.action, 'asset:door');
   assert.equal(hover(dwell, sample(), 1050, 5000).action, null);
 });
 
@@ -25,12 +24,19 @@ test('leaving a chosen sticker and returning requires a fresh full countdown', (
   assert.equal(dwell.update(sample(), 3050).action, 'asset:door');
 });
 
-test('a different target cannot be selected during the lock', () => {
+test('a different target starts its own countdown on the very next sample', () => {
   const dwell = new DwellSelection();
   hover(dwell, sample(), 0, 1000);
-  assert.equal(hover(dwell, sample('asset:moon'), 1050, 1850).progress, 0);
-  assert.equal(hover(dwell, sample('asset:moon'), 1900, 2850).action, null);
-  assert.equal(dwell.update(sample('asset:moon'), 2900).action, 'asset:moon');
+  assert.equal(hover(dwell, sample('asset:moon'), 1050, 1550).progress, .5);
+  assert.equal(hover(dwell, sample('asset:moon'), 1600, 2000).action, null);
+  assert.equal(dwell.update(sample('asset:moon'), 2050).action, 'asset:moon');
+});
+
+test('placing over a tray picture suppresses repeats on that source only', () => {
+  const dwell = new DwellSelection();
+  dwell.capture('asset:door');
+  assert.equal(hover(dwell, sample(), 0, 1500).action, null);
+  assert.equal(hover(dwell, sample('control:flip'), 1550, 2550).action, 'control:flip');
 });
 
 test('switching target, moving too far, pinching or tracking gaps cancel elapsed dwell time', () => {

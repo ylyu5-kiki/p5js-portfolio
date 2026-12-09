@@ -121,7 +121,6 @@ body.focus-mode #focus.gesture-hover, body.focus-mode #focus.gesture-armed { opa
 #library.single-page { grid-template-columns: minmax(0, 1fr); }
 #library.single-page .page-button, #library.single-page #page-dots { display: none; }
 button.dwell-target { border-color: #a7f3df; background: #b7ffe452; box-shadow: 0 0 0 3px #b7ffe459, 0 0 22px #b7ffe452; }
-.selection-locked .material { cursor: wait; }
 #hand-cursor.rotating { border-color: #a7f3df; box-shadow: 0 0 0 7px #a7f3df30, 0 0 18px #a7f3df88; }
 .interaction-ring { --progress: 0; position: fixed; width: 64px; height: 64px; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; z-index: 12; pointer-events: none; color: #c5ffe8; background: #20374ed9; box-shadow: 0 0 25px #c5ffe838; backdrop-filter: blur(8px); }
 .interaction-ring > svg { position: absolute; inset: 0; width: 64px; height: 64px; transform: rotate(-90deg); overflow: visible; }
@@ -130,11 +129,6 @@ button.dwell-target { border-color: #a7f3df; background: #b7ffe452; box-shadow: 
 .ring-progress { stroke: currentColor; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--progress)); }
 .interaction-ring > span { grid-area: 1 / 1; }
 #gesture-countdown { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.interaction-ring[data-mode='locked'] { color: #ffe3a1; box-shadow: 0 0 24px #ffe3a140; }
-.interaction-ring[data-mode='confirmed'] { color: #a7f3df; }
-#selection-feedback { width: 48px; height: 48px; }
-#selection-feedback > svg { width: 48px; height: 48px; }
-#selection-feedback span svg { width: 22px; height: 22px; }
 body.focus-mode .interaction-ring { visibility: hidden; }
 /* Paper is the default interaction; optional buttons live behind the ellipsis. */
 body.paper-mode:not(.fallback-tools) #library-options,
@@ -152,7 +146,6 @@ body.paper-mode:not(.fallback-tools):not(.focus-mode) #focus { display: none; }
 #selection, #layer-controls { display: contents; }
 #halo-outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: #fff3d6d9; pointer-events: none; }
 #halo-outline ellipse, #halo-outline path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 5 7; vector-effect: non-scaling-stroke; }
-#selection-halo.locked #halo-outline { color: #ffe3a1; filter: drop-shadow(0 0 6px #ffe3a180); }
 #selection-halo .icon-button { position: absolute; width: var(--halo-target); height: var(--halo-target); transform: translate(-50%, -50%); pointer-events: auto; background: #263b59df; box-shadow: 0 5px 20px #15274330; transition: background .15s, opacity .15s; }
 #selection-halo .icon-button svg { width: 56%; height: 56%; }
 #selection-halo .icon-button:hover:not(:disabled), #selection-halo .icon-button.gesture-hover { transform: translate(-50%, -50%) scale(1.06); background: #57758fef; }

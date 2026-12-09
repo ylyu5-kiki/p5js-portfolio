@@ -18,12 +18,12 @@ The first load needs an internet connection for Three.js, p5.js, p5.sound when a
 
 ## 2. Browse all stickers, then hide the tray when desired
 
-1. The bottom tray starts expanded, with all **35 built-in stickers** visible at once. Icons are larger: the main controls are 56 pixels and the editing controls are 48 pixels on desktop.
+1. The bottom tray starts expanded, with all **35 built-in stickers** visible at once. On larger displays the main controls measure 72 pixels across and the sticker ring controls measure 68 pixels.
 2. Hover one hand over a picture for **1 second** to add it. A mint progress ring and numeric countdown show the remaining time. Clicking or pinch-dragging a picture also works.
-3. Selection starts a **900 ms lock**: the dashed outline glows gold and a shrinking lock ring appears inside the selected sticker. A mint check briefly confirms completion afterward. The cue stays clear of the orbit buttons.
+3. The dashed ring identifies the selected sticker. You can immediately move it, rotate it or start choosing another sticker, including just after placing it.
 4. The tray stays open after adding a picture. Select the stacked-picture icon to hide it when you want the whole canvas. The same icon shows it again. Clicking the canvas does not automatically hide it.
 5. With tracking enabled, open **both palms for 450 ms** to spread out the collection. Bring the palms closer together (about 40% of the starting separation) and pause for **300 ms** to fold it away. A held pose never repeatedly opens/closes it. Lower/change a hand for at least 240 ms before repeating.
-6. Leave a chosen sticker for at least **240 ms**, and wait for its time lock to finish, before beginning a fresh countdown on it. Staying over the same picture never adds repeated copies.
+6. To take another copy from the same tray picture, move off it for **240 ms** and return. Staying over the same picture never adds repeated copies.
 
 The library shows up to 48 pictures together, including the eight possible local imports. Beyond that, its chevrons and page indicators become available. On narrow screens the grid uses more rows; the hide control remains available.
 
@@ -56,21 +56,21 @@ Click the central Start icon and allow camera access. The hand icon stops or ret
 | --- | --- |
 | Open both palms for 450 ms | Spread out the full sticker collection |
 | Bring the two open palms together and pause for 300 ms | Fold the collection away; resting with hands close does not count |
-| Hover one hand over a tray picture for 1 second | Countdown selects/adds one sticker, then starts a 900 ms lock |
-| Hover one hand over a different canvas fragment for 1 second | Select that existing fragment, with the same countdown and lock |
+| Hover one hand over a tray picture for 1 second | Add one sticker when the countdown completes |
+| Hover one hand over a different canvas fragment for 1 second | Select that fragment and immediately enable its editing gestures |
 | Hover over a background-paper swatch below the stickers for 1 second | Replace the base paper directly |
-| Leave the selected source and return after the lock | Begin a new countdown; resting on the same source never repeats |
-| Turn one open palm over the selected canvas fragment after the lock | Rotate it in the same screen direction as the hand |
+| Leave the selected source and return | Begin a new countdown; resting on the same source never repeats |
+| Turn one open palm over the selected canvas fragment | Rotate it in the same screen direction as the hand |
 | Close one hand into a fist over the selected sticker or empty canvas and hold for 0.7 seconds | The violet mirror ring fills and the sticker flips horizontally once. Open the hand, then make a fresh fist to flip it back. Undo also restores it. |
 | Point at an enabled icon, then pinch once, or hover for 1 second | Activate that icon; pinching remains the focus-exit shortcut |
 | Pinch a tray picture, move, then release | Take and place one fragment; tray stays open |
-| Pinch the selected canvas fragment | Move it, including during its selection lock |
-| Pinch another canvas fragment after the lock | Select and move it |
+| Pinch the selected canvas fragment | Move it immediately |
+| Pinch another canvas fragment | Select and move it |
 | Pinch with both hands while holding a fragment | Resize, rotate and move it with both hands |
 | Drag a fragment into the highlighted bin, then release stably | Delete it; undo can restore its position before grabbing |
 | Pinch-hold a sticker; open the other palm below and near the holding hand as a paper plane, move the pinching hand up, then pause 450 ms | Lift it directly to the top layer |
 | Same two-hand pose, but move the pinching hand down and pause 450 ms | Press it directly to the bottom sticker layer |
-| Hold one hand in a V over the selected sticker for 0.8 seconds after the lock clears | The pink scissors ring fills, then the sticker is deleted. Move away or lower your fingers to cancel. Undo restores it. |
+| Hold one hand in a V over the selected sticker for 0.8 seconds | The pink scissors ring fills, then the sticker is deleted. Move away or lower your fingers to cancel. Undo restores it. |
 | Hover over the ellipsis on the selected sticker ring, then hover over copy or flip | Duplicate or flip; rare edits remain available without mouse clicking |
 | Move an open palm across empty canvas | Temporary star trails; the previous automatic mood swipe was removed to avoid rotation conflicts |
 | Select download, then the eye once available | Export, then manually wake; the current version still must be saved first |
@@ -78,17 +78,17 @@ Click the central Start icon and allow camera access. The hand icon stops or ret
 ### Implementation, step by step
 
 1. **Read the hand.** MediaPipe supplies the landmarks. `describeHand` classifies an open palm, V, fist or neutral hand and measures the index-to-middle fingertip gap relative to palm length. It recognizes a fist from four curled fingers and a thumb close to the palm. `palmAngle` measures the wrist-to-middle-knuckle direction in camera pixel coordinates. Its x direction is mirrored exactly like the preview.
-2. **Spread and fold the paper collection.** `TwoPalmMenu` requires a continuous 450 ms two-palm pose. `FoldTrayGesture` measures the change in separation, requires a substantial contraction and a 300 ms pause, then captures the pose so it cannot reopen the tray. Dragging, a selection lock, waking and focus mode block these actions.
+2. **Spread and fold the paper collection.** `TwoPalmMenu` requires a continuous 450 ms two-palm pose. `FoldTrayGesture` measures the change in separation, requires a substantial contraction and a 300 ms pause, then captures the pose so it cannot reopen the tray. These gestures are available while editing with both hands free.
 3. **Count down on one target.** `DwellSelection` tracks a stable target for 1000 ms. Changing targets, a large movement, pinching, a second hand or a tracking gap over 260 ms cancels elapsed time. Small tremors are tolerated.
-4. **Capture and lock.** On selection, the target is captured and a 900 ms lock blocks new hand selections. Capturing continues until the pointer leaves stably, so time passing alone cannot create a second copy. Pinch movement of the current selection remains available. Tracking loss cancels pending dwell without clearing the existing time lock.
-5. **Show feedback.** Mint hover highlights, a numeric countdown, a gold selected outline, lock rings and a final check show the current state. The effects are UI overlays and never appear in exported artwork.
+4. **Prevent duplicate picks.** After adding a picture, the tray remembers that source until the hand leaves it. A different picture starts its own countdown immediately. Releasing a sticker over a tray picture also requires leaving that picture before taking a copy.
+5. **Show feedback.** Mint highlights and a numeric countdown show selection progress. A dashed ring marks the current sticker. The effects are UI overlays and never appear in exported artwork.
 6. **Rotate from a baseline.** `PalmRotation` records the selected object's angle and the hand's angle at the start of a session. It unwraps the shortest angular change across ±180°, filters small tremors and smooths the response. Rotation records one undo step per session. Another hand, a new target, pinching, leaving the canvas or tracking loss ends that session, so reconnecting starts without a jump.
 
 7. **Lift or press the paper.** `PaperLayerGesture` activates only while one hand pinches a cutout and the other palm is open, below and nearby. A distant open hand cannot interrupt ordinary dragging. It records their relative screen position; moving the holding hand up/down by 10% of screen height and pausing for 450 ms sends the cutout directly to front/back. Moving both hands together does not count. Its canvas position freezes during this mode, a paper-plane drawing appears over the other palm, and normal drag resumes without a jump when that palm closes. Two pinching hands continue to resize; they cannot issue layer commands. This uses relative 2D motion, not inferred webcam depth. Placement and layering share the existing drag undo step.
-8. **Cut with a V sign.** Select a sticker, wait for its lock to clear, then extend and spread the index and middle fingers of one hand over it. Keep the other fingers curled. The coral scissors ring fills over 800 ms. Moving off the sticker, lowering the fingers or losing tracking cancels the hold. The V reserves the cursor for cutting, so holding it over an overlapping sticker after deletion cannot select the next sticker. A V held through placement must first release or leave the sticker. Two deliberate open-close snips within 2.6 seconds also work. Both gestures share the normal delete and undo history.
+8. **Cut with a V sign.** Select a sticker, then extend and spread the index and middle fingers of one hand over it. Keep the other fingers curled. The coral scissors ring fills over 800 ms. Moving off the sticker, lowering the fingers or losing tracking cancels the hold. The V reserves the cursor for cutting, so holding it over an overlapping sticker after deletion cannot select the next sticker. A V held through placement must first release or leave the sticker. Two deliberate open-close snips within 2.6 seconds also work. Both gestures share the normal delete and undo history.
 9. **Keep tools local.** The dashed sticker ring always offers front/back plus its own ellipsis. Expanding it reveals size steps, rotation steps, flip, copy and remove, all on the dashed orbit. The side ellipsis opens global mood, sound, restore, reset, focus and import tools. Six background-paper swatches are directly available in the collection. All in-page buttons accept a one-second hover or a fresh pinch. Save, wake and undo remain as a few global icons. Initial browser camera permission and local file selection still use native input. No new visible text instructions are added to the canvas.
 
-Pinch controls still capture the full pinch cycle, and the 350 ms post-drop guard remains. Hidden/disabled controls cannot be activated. Focus mode pauses artwork editing and retains hand recognition for its exit icon. Bin deletion still requires a stable release inside the bin; tracking loss and cancellation never delete.
+A clear opening of the thumb and index finger arms the next grab immediately. A smaller opening must stay steady for 200 ms to filter tremor. Hidden/disabled controls cannot be activated. Focus mode pauses artwork editing and retains hand recognition for its exit icon. Bin deletion still requires a stable release inside the bin; tracking loss and cancellation never delete.
 
 Actual camera comfort and recognition quality depend on lighting, distance and camera angle. The automated landmark/state samples check the interaction rules; they do not replace testing with your own hands.
 
@@ -134,14 +134,14 @@ The reset icon starts a new dream and retains the previous nonempty draft for re
 | File | Purpose |
 | --- | --- |
 | `index.html` | Icon controls and accessible English labels |
-| `style.css` | Enlarged edge controls, full sticker tray, countdown/lock feedback and responsive layout |
+| `style.css` | Enlarged edge controls, full sticker tray, selection countdown and responsive layout |
 | `app.js` | Asset loading, canvas editing, gestures, draft storage and PNG export |
 | `ui-icons.mjs` | Local SVG control icons |
 | `mood-backgrounds.mjs` | Six mood definitions, scene previews and exportable background drawing |
 | `visuals.js` | p5 noise/random-generated textures for Three.js, plus earlier reusable 3D scene helpers |
 | `p5-runtime.mjs` | Shared p5.js loader and matching p5.sound addon / audio sketch |
 | `paper-gestures.mjs` | Direct lift/press layering, folding the collection and two-snip cutting with interruption/repeat guards |
-| `gestures.mjs` | Dwell selection / time lock, two-palm menu, palm rotation, pinch guards, poses and transforms |
+| `gestures.mjs` | Dwell selection and repeat prevention, two-palm menu, palm rotation, pinch guards, poses and transforms |
 | `selection-halo.mjs` | Reachable contextual adjustment ring, obstacle avoidance and edge layout |
 | `camera-startup.mjs` | Camera-before-model startup and stream cleanup after cancellation or failures |
 | `gesture-controls.mjs` | Automatic hand selection for every visible button, including focus-mode exit; guards against hidden/disabled targets |
@@ -159,7 +159,7 @@ node --test tests/*.test.mjs
 node --input-type=module --check < app.js
 ```
 
-Tests cover all icon buttons without an opt-in allow-list, disabled/hidden target rejection, one-pinch UI activation across changing menus, accidental repeated grabs, pinch chatter, reachable screen edges, stable removal, two-hand transforms and the save-before-waking rule. Browser checks are used for the image-only interface, background choices, the all-sticker tray, selection-lock feedback, editing and export. Additional tests cover camera permission/preview/model ordering, cancellation and track cleanup, rotated/edge ring geometry and unobstructed targets, relative layer motion, moving hands together, mode changes, stable pauses, repeated poses, folding thresholds, a sustained V sign and two complete scissor cycles. Tests of synthetic gesture samples do not replace trying your own hands under the actual camera.
+Tests cover all icon buttons without an opt-in allow-list, disabled/hidden target rejection, one-pinch UI activation across changing menus, accidental repeated grabs, pinch chatter, reachable screen edges, stable removal, two-hand transforms and the save-before-waking rule. Browser checks are used for the image-only interface, background choices, the all-sticker tray, immediate editing after selection, editing and export. Additional tests cover camera permission/preview/model ordering, cancellation and track cleanup, rotated/edge ring geometry and unobstructed targets, relative layer motion, moving hands together, mode changes, stable pauses, repeated poses, folding thresholds, a sustained V sign and two complete scissor cycles. Tests of synthetic gesture samples do not replace trying your own hands under the actual camera.
 
 Audio tests verify single graph creation, effect routing, phase changes, silence at the end of waking, mute persistence, background suspension/resumption, retry after a failed load and cancellation during loading. Open `http://127.0.0.1:8000/tests/audio-browser.html` for a separate development fixture that measures the actual p5.sound output with `p5.Amplitude`. Click Start, then test the phase, mute and visibility controls. Its text is diagnostic only and is not part of the image-only prototype.
 

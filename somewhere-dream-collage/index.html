@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Somewhere</title>
-  <link rel="stylesheet" href="style.css?v=20261209-fist-1">
+  <link rel="stylesheet" href="style.css?v=20261209-selection-1">
 </head>
 <body class="loading paper-mode awaiting-start" data-stage="sleep">
   <section id="start-screen" aria-label="Start the dream">
@@ -69,8 +69,8 @@
     <button id="guide-close" class="icon-button compact" data-icon="close" aria-label="Close gesture guide" title="Close gesture guide"></button>
     <div class="gesture-row" role="img" aria-label="Open both palms for half a second to show all fragments"><span data-icon="hand"></span><span data-icon="plus"></span><span data-icon="hand"></span></div>
     <div class="gesture-row" role="img" aria-label="Bring two open palms together, then pause, to fold the collection away"><span data-icon="hand"></span><span data-icon="fold"></span><span data-icon="hand"></span></div>
-    <div class="gesture-row" role="img" aria-label="Hover one hand over a fragment for one second. A countdown selects it, then a brief lock prevents repeats"><span data-icon="hand"></span><span data-icon="right"></span><span data-icon="lock"></span></div>
-    <div class="gesture-row" role="img" aria-label="After the lock clears, turn one open palm over the selected fragment to rotate it"><span data-icon="hand"></span><span data-icon="right"></span><span data-icon="rotateRight"></span></div>
+    <div class="gesture-row" role="img" aria-label="Hover one hand over a fragment for one second. A countdown selects it. Move away before taking another copy"><span data-icon="hand"></span><span data-icon="right"></span><span data-icon="check"></span></div>
+    <div class="gesture-row" role="img" aria-label="Turn one open palm over the selected fragment to rotate it"><span data-icon="hand"></span><span data-icon="right"></span><span data-icon="rotateRight"></span></div>
     <div class="gesture-row" role="img" aria-label="Hold one fist over the selected sticker or empty canvas for 0.7 seconds to mirror the sticker. Open your hand before flipping again"><span data-icon="fist"></span><span data-icon="timer"></span><span data-icon="flip"></span></div>
     <div class="gesture-row" role="img" aria-label="Pinch a fragment, move it, then release to place"><span data-icon="pinch"></span><span data-icon="right"></span><span data-icon="move"></span></div>
     <div class="gesture-row" role="img" aria-label="Pinch with both hands to resize and rotate"><span data-icon="pinch"></span><span data-icon="expand"></span><span data-icon="pinch"></span></div>
@@ -83,9 +83,8 @@
   <video id="webcam" autoplay playsinline muted aria-label="Mirrored camera preview" hidden></video>
   <div id="hand-cursor" hidden></div><div id="second-hand-cursor" hidden></div><div id="gesture-action" class="sr-only" hidden></div>
   <div id="gesture-feedback" class="interaction-ring" hidden aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="ring-track" cx="32" cy="32" r="28"/><circle class="ring-progress" cx="32" cy="32" r="28" pathLength="1"/></svg><span id="gesture-countdown"></span><span id="gesture-feedback-icon"></span></div>
-  <div id="selection-feedback" class="interaction-ring" hidden aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="ring-track" cx="32" cy="32" r="28"/><circle class="ring-progress" cx="32" cy="32" r="28" pathLength="1"/></svg><span></span></div>
   <div class="sr-only" aria-live="polite" aria-atomic="true"><span id="status">Preparing the canvas</span><span id="camera-state">Mouse mode</span><span id="draft-state">Editable drafts stay on this device</span><span id="save-state"></span><span id="asset-page-number"></span><span id="asset-total"></span><span id="count"></span><span id="selected-name"></span><span id="selected-size"></span><span id="theme-name"></span><span id="stage-number"></span><span id="stage-english"></span><span id="stage-chinese"></span><span id="asset-loading">Loading fragments</span></div>
   </div>
-  <script type="module" src="app.js?v=20261209-fist-1"></script>
+  <script type="module" src="app.js?v=20261209-selection-1"></script>
 </body>
 </html>

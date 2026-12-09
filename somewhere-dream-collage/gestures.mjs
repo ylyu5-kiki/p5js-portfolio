@@ -1,40 +1,37 @@
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-// Selection requires a stable hover. A completed target stays captured until departure,
-// even after the time lock expires, so resting on a sticker cannot create more copies.
+// A completed target stays captured until departure. Other targets are immediately available.
 export class DwellSelection {
-  constructor({ duration = 1000, lockDuration = 900, departure = 240, tolerance = .065 } = {}) {
-    Object.assign(this, { duration, lockDuration, departure, tolerance }); this.reset();
+  constructor({ duration = 1000, departure = 240, tolerance = .065 } = {}) {
+    Object.assign(this, { duration, departure, tolerance }); this.reset();
   }
-  reset() { this.active = null; this.captured = null; this.awaySince = null; this.lockedUntil = 0; this.lastSample = null; }
+  reset() { this.active = null; this.captured = null; this.awaySince = null; this.lastSample = null; }
   cancel() { this.active = null; }
-  lock(target, now) {
-    this.active = null; this.captured = target; this.awaySince = null; this.lockedUntil = now + this.lockDuration;
+  capture(target) {
+    this.active = null; this.captured = target; this.awaySince = null;
   }
-  isLocked(now) { return now < this.lockedUntil; }
   update({ target = null, x = 0, y = 0, blocked = false }, now) {
     if (this.lastSample !== null && now - this.lastSample > 260) this.cancel();
     this.lastSample = now;
-    const remainingLock = Math.max(0, this.lockedUntil - now);
     if (this.captured) {
       if (target === this.captured) this.awaySince = null;
       else {
         this.awaySince ??= now;
-        if (!remainingLock && now - this.awaySince >= this.departure) { this.captured = null; this.awaySince = null; }
+        if (now - this.awaySince >= this.departure) { this.captured = null; this.awaySince = null; }
       }
     }
-    if (blocked || remainingLock || this.captured === target || !target) {
-      this.cancel(); return { action: null, progress: 0, remaining: this.duration, remainingLock };
+    if (blocked || this.captured === target || !target) {
+      this.cancel(); return { action: null, progress: 0, remaining: this.duration };
     }
     if (this.active?.target !== target || Math.hypot(x - this.active.x, y - this.active.y) > this.tolerance) {
       this.active = { target, x, y, started: now };
     }
     const remaining = Math.max(0, this.duration - (now - this.active.started));
     if (!remaining) {
-      this.lock(target, now);
-      return { action: target, progress: 1, remaining: 0, remainingLock: this.lockDuration };
+      this.capture(target);
+      return { action: target, progress: 1, remaining: 0 };
     }
-    return { action: null, progress: 1 - remaining / this.duration, remaining, remainingLock: 0 };
+    return { action: null, progress: 1 - remaining / this.duration, remaining };
   }
 }
 
@@ -92,19 +89,18 @@ export function handScreenPoint(point, width, height) {
 // 抓取后需明确松开才能再次抓取；放下后的短暂抖动不会被当成下一次捏合。
 export class PinchGrabIntent {
   constructor() { this.reset(); }
-  reset() { this.ready = false; this.wasPinching = false; this.openSince = null; this.blockedUntil = 0; }
-  afterDrop(now) { this.ready = false; this.openSince = null; this.blockedUntil = now + 350; }
-  update({ pinching, open }, now) {
+  reset() { this.ready = false; this.wasPinching = false; this.openSince = null; }
+  update({ pinching, open, fullyOpen = false }, now) {
     const started = pinching && !this.wasPinching;
     this.wasPinching = pinching;
     if (pinching) {
-      const accepted = started && this.ready && now >= this.blockedUntil;
+      const accepted = started && this.ready;
       this.ready = false; this.openSince = null;
       return accepted;
     }
     if (open) {
       this.openSince ??= now;
-      if (now - this.openSince >= 200 && now >= this.blockedUntil) this.ready = true;
+      if (fullyOpen || now - this.openSince >= 200) this.ready = true;
     } else this.openSince = null;
     return false;
   }
@@ -192,7 +188,7 @@ export class PalmSwipe {
 // captures the pinch-like frames produced while reopening the hand.
 export class FistFlipGesture {
   constructor() {
-    this.hold = new DwellSelection({ duration: 700, lockDuration: 0 });
+    this.hold = new DwellSelection({ duration: 700 });
     this.reset();
   }
   reset() {

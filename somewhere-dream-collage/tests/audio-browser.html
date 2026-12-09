@@ -11,7 +11,7 @@
 <p id="audible" hidden>Audio signal detected</p><p id="silent" hidden>Audio signal silent</p>
 <pre id="report">Waiting for user action</pre>
 <script type="module">
-import { DreamAudio } from '../ambient-audio.js?v=20261209-fist-1';
+import { DreamAudio } from '../ambient-audio.js?v=20261209-selection-1';
 let meter, message = '', enabled = false;
 const audio = new DreamAudio((active, error) => {
   enabled = active; message = error || '';

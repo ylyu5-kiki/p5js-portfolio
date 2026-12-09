@@ -80,7 +80,7 @@ test('Dragging blocks icon activation, including destructive controls', () => {
   assert.equal(fixture.state.clicks, undefined);
 });
 
-test('A pinch that begins in the post-drop guard cannot activate later just by being held', () => {
+test('A pinch that begins while controls are blocked cannot activate later just by being held', () => {
   const gesture = new PageTurnGesture(), fixture = buttonFixture();
   assert.equal(gesture.update({ target: fixture.button, pinching: true, blocked: true }, 100), null);
   assert.equal(gesture.update({ target: fixture.button, pinching: true, blocked: false }, 500), null);

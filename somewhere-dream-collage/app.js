@@ -1,15 +1,15 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import { THEMES, makeDreamTextures, fallbackTextures } from './visuals.js?v=20261209-fist-1';
-import { DreamSequence, imageCoordinates } from './collage-state.mjs?v=20261209-fist-1';
-import { DreamAudio } from './ambient-audio.js?v=20261209-fist-1';
-import { DwellSelection, TwoPalmMenu, PalmRotation, FistFlipGesture, palmAngle, PageTurnGesture, TrashDropGesture, PinchGrabIntent, handScreenPoint, describeHand, beginTransform, transformFromHands } from './gestures.mjs?v=20261209-fist-1';
-import { isPaperPlanePose, PaperLayerGesture, FoldTrayGesture, ScissorCutGesture } from './paper-gestures.mjs?v=20261209-fist-1';
-import { drawMoodBackground, moodPreview } from './mood-backgrounds.mjs?v=20261209-fist-1';
-import { icon, mountIcons } from './ui-icons.mjs?v=20261209-fist-1';
-import { gestureControlFromElement, activateGestureControl } from './gesture-controls.mjs?v=20261209-fist-1';
+import { THEMES, makeDreamTextures, fallbackTextures } from './visuals.js?v=20261209-selection-1';
+import { DreamSequence, imageCoordinates } from './collage-state.mjs?v=20261209-selection-1';
+import { DreamAudio } from './ambient-audio.js?v=20261209-selection-1';
+import { DwellSelection, TwoPalmMenu, PalmRotation, FistFlipGesture, palmAngle, PageTurnGesture, TrashDropGesture, PinchGrabIntent, handScreenPoint, describeHand, beginTransform, transformFromHands } from './gestures.mjs?v=20261209-selection-1';
+import { isPaperPlanePose, PaperLayerGesture, FoldTrayGesture, ScissorCutGesture } from './paper-gestures.mjs?v=20261209-selection-1';
+import { drawMoodBackground, moodPreview } from './mood-backgrounds.mjs?v=20261209-selection-1';
+import { icon, mountIcons } from './ui-icons.mjs?v=20261209-selection-1';
+import { gestureControlFromElement, activateGestureControl } from './gesture-controls.mjs?v=20261209-selection-1';
 
-import { HALO_ACTIONS, layoutSelectionHalo } from './selection-halo.mjs?v=20261209-fist-1';
-import { startHandCamera } from './camera-startup.mjs?v=20261209-fist-1';
+import { HALO_ACTIONS, layoutSelectionHalo } from './selection-halo.mjs?v=20261209-selection-1';
+import { startHandCamera } from './camera-startup.mjs?v=20261209-selection-1';
 
 // 1. 每个素材是独立的图片；每个拼贴实例只记录位置、尺度、角度和层级。
 const $ = selector => document.querySelector(selector);
@@ -65,7 +65,7 @@ const dwellSelection = new DwellSelection(), twoPalmMenu = new TwoPalmMenu(), pa
 const fistFlip = new FistFlipGesture();
 const paperLayer = new PaperLayerGesture(), foldTray = new FoldTrayGesture(), scissorCut = new ScissorCutGesture();
 let paperLayerActive = false;
-let selectionFeedback = null, hoverItemId = null;
+let hoverItemId = null;
 let savedProject = null, saveTimer, saveQueue = Promise.resolve(), restoring = false, exporting = false;
 const history = [];
 const sequence = new DreamSequence();
@@ -147,7 +147,7 @@ async function registerAsset(definition) {
   const img = document.createElement('img'); img.src = asset.url; img.alt = ''; img.draggable = false;
   button.append(img); button.setAttribute('aria-label', asset.label);
   button.title = `${asset.label} · Hover to select`;
-  button.onclick = () => { if (!dwellSelection.isLocked(performance.now())) addItem(asset.id); };
+  button.onclick = () => addItem(asset.id);
   $('#asset-grid').append(button);
   $('#asset-total').textContent = `${assets.size} fragments`;
   renderAssetPage(); return asset;
@@ -192,11 +192,6 @@ function changed(message) {
   sequence.edit(items.length > 0, performance.now()); scheduleBackup(); refreshControls();
   if (message) notify(message);
 }
-function lockSelection(item, key = `item:${item.id}`, now = performance.now()) {
-  dwellSelection.lock(key, now); palmRotation.reset();
-  selectionFeedback = { itemId: item.id, until: now + dwellSelection.lockDuration, completedUntil: now + dwellSelection.lockDuration + 450 };
-  document.body.classList.add('selection-locked');
-}
 function addItem(assetId, x = .61, y = .34) {
   if (sequence.stage === 'waking' || restoring) return null;
   if (items.length >= 40) { notify('The canvas holds up to 40 fragments. Remove one before adding another'); return null; }
@@ -204,7 +199,7 @@ function addItem(assetId, x = .61, y = .34) {
   remember();
   const item = { id: crypto.randomUUID(), assetId, x, y, size: asset.size || .3, rotation: 0, flip: false, born: performance.now() };
   items.push(item); selectedId = item.id;
-  lockSelection(item, `asset:${assetId}`);
+  dwellSelection.capture(`asset:${assetId}`);
   changed(`Added ${asset.label}. Move, resize or layer it`); return item;
 }
 function pick(x, y) {
@@ -262,9 +257,7 @@ function removeDraggedItem() {
 artwork.addEventListener('pointerdown', event => {
   if (sequence.stage === 'waking') return;
   const item = pick(event.clientX, event.clientY);
-  if (dwellSelection.isLocked(performance.now()) && item?.id !== selectedId) return;
-  const previousId = selectedId; selectedId = item?.id || null;
-  if (item && previousId !== item.id) lockSelection(item);
+  selectedId = item?.id || null;
   if (item) { artwork.setPointerCapture(event.pointerId); startDrag(item, event.clientX, event.clientY); }
   refreshControls();
 });
@@ -295,8 +288,6 @@ function setSelectedLayer(front, held = false) {
   if (index === destination) return;
   if (!held) remember(); items.splice(index, 1);
   if (front) items.push(item); else items.unshift(item);
-  if (!held) lockSelection(item, `control:${front ? 'forward' : 'backward'}`);
-  else selectionFeedback = { itemId: item.id, until: performance.now() + 450, completedUntil: performance.now() + 900 };
   changed(front ? 'Fragment brought to the front' : 'Fragment sent to the back');
 }
 $('#forward').onclick = () => setSelectedLayer(true);
@@ -323,7 +314,7 @@ $('#halo-more').onclick = () => { setHaloExpanded(!haloExpanded); refreshSelecti
 function duplicateSelected() {
   const item = current(); if (!item || items.length >= 40 || sequence.stage === 'waking') return;
   remember(); const copy = { ...item, id: crypto.randomUUID(), x: clamp(item.x + .04, 0, 1), y: clamp(item.y + .03, 0, 1), born: performance.now() };
-  items.push(copy); selectedId = copy.id; lockSelection(copy); changed('Fragment duplicated'); return copy;
+  items.push(copy); selectedId = copy.id; changed('Fragment duplicated'); return copy;
 }
 $('#duplicate').onclick = duplicateSelected;
 function removeSelected() { editSelected(item => { items.splice(items.indexOf(item), 1); selectedId = null; release(); }); }
@@ -674,7 +665,7 @@ function pinchStart(x, y) {
     if (item) dragOrigin = { x: .61, y: .46 };
   } else if (element === artwork) {
     const existing = pick(x, y);
-    if (existing) { if (selectedId !== existing.id) lockSelection(existing); startDrag(existing, x, y); }
+    if (existing) startDrag(existing, x, y);
     else $('#camera-state').textContent = 'Take new fragments from the tray. Empty canvas does not create fragments';
   }
 }
@@ -683,23 +674,8 @@ function showGestureFeedback({ x, y, mode = 'dwell', progress = 0, remaining = 0
   feedback.style.left = `${clamp(x, 34, width - 34)}px`; feedback.style.top = `${clamp(y, 34, height - 34)}px`;
   feedback.style.setProperty('--progress', clamp(progress, 0, 1));
   $('#gesture-countdown').textContent = mode === 'dwell' ? (remaining / 1000).toFixed(1) : '';
-  const glyph = { locked: 'lock', menu: 'hand', fold: 'fold', cut: 'scissors', flip: 'flip', ready: 'layers', front: 'front', back: 'back' }[mode];
+  const glyph = { menu: 'hand', fold: 'fold', cut: 'scissors', flip: 'flip', ready: 'layers', front: 'front', back: 'back' }[mode];
   $('#gesture-feedback-icon').innerHTML = glyph ? icon(glyph) : '';
-}
-function updateSelectionFeedback(now) {
-  const item = current(), feedback = $('#selection-feedback');
-  const active = item && selectionFeedback?.itemId === item.id && now < selectionFeedback.completedUntil && !focusMode && sequence.stage !== 'waking';
-  const locked = dwellSelection.isLocked(now);
-  document.body.classList.toggle('selection-locked', locked);
-  feedback.hidden = !active;
-  if (!active) return;
-  feedback.dataset.mode = locked ? 'locked' : 'confirmed';
-  feedback.style.setProperty('--progress', locked ? Math.max(0, selectionFeedback.until - now) / dwellSelection.lockDuration : 1);
-  const inset = item.size * Math.min(width, height) * .16;
-  feedback.style.left = `${clamp(item.x * width + inset, 30, width - 30)}px`;
-  feedback.style.top = `${clamp(item.y * height - inset, 34, height - 34)}px`;
-  const glyph = locked ? 'lock' : 'check';
-  if (feedback.dataset.glyph !== glyph) { feedback.dataset.glyph = glyph; feedback.querySelector('span').innerHTML = icon(glyph); }
 }
 function detectHands(now) {
   if (!cameraActive || video.readyState < 2 || video.currentTime === lastVideoTime || now - lastDetection < 65) return;
@@ -729,17 +705,17 @@ function detectHands(now) {
     document.querySelectorAll('.gesture-hover, .gesture-armed, .dwell-target').forEach(el => el.classList.remove('gesture-hover', 'gesture-armed', 'dwell-target'));
     const element = document.elementFromPoint(x, y), onCanvas = element === artwork;
     const hovered = onCanvas ? pick(x, y) : null;
-    const selectionLocked = dwellSelection.isLocked(now);
-    const controlsBlocked = Boolean(dragged) || selectionLocked || now < controlsBlockedUntil;
+    const controlsBlocked = Boolean(dragged) || now < controlsBlockedUntil;
     const control = controlsBlocked ? null : gestureControlFromElement(element);
-    const card = !focusMode && !dragged ? element?.closest('[data-asset-id]:not(:disabled)') : null;
+    const trayCard = !focusMode ? element?.closest('[data-asset-id]') : null;
+    const card = !dragged && !trayCard?.disabled ? trayCard : null;
     $('#gesture-action').hidden = true; $('#gesture-feedback').hidden = true;
     handLink = null; hoverItemId = null;
     const artworkAvailable = !focusMode && !restoring && sequence.stage !== 'waking' && $('#gesture-guide').hidden && $('#mood-menu').hidden;
     const flipTarget = artworkAvailable && !other && onCanvas && (!hovered || hovered.id === selectedId) && !controlsBlocked ? selectedId : null;
     const fist = fistFlip.update({ ...hand, x: x / width, y: y / height }, flipTarget, awaitRelease || dragged || pageTurn.engaged, now);
     if (fist.claimed) {
-      if (dragged) { lockSelection(dragged, `item:${dragged.id}`, now); release(); }
+      if (dragged) release();
       dwellSelection.cancel(); scissorCut.reset(); palmRotation.reset(); grabIntent.reset(); pageTurn.reset();
       twoPalmMenu.reset(); foldTray.reset(); paperLayer.reset(); paperLayerActive = false; scaling = null; pinchHeld = false;
       handCursor.classList.remove('rotating', 'pinching');
@@ -754,8 +730,8 @@ function detectHands(now) {
     }
     const menuAllowed = !focusMode && !dragged && !restoring && sequence.stage !== 'waking';
     const bothOpen = hand.pose === 'open' && other?.pose === 'open';
-    const menu = twoPalmMenu.update(bothOpen, now, !menuAllowed || selectionLocked);
-    const folded = foldTray.update(bothOpen && menuAllowed && !selectionLocked ? {
+    const menu = twoPalmMenu.update(bothOpen, now, !menuAllowed);
+    const folded = foldTray.update(bothOpen && menuAllowed ? {
       labels: [hand.label, other.label], distance: Math.hypot(hand.x - other.x, hand.y - other.y) / Math.min(width, height)
     } : null, now);
     if (bothOpen && menuAllowed) {
@@ -772,14 +748,14 @@ function detectHands(now) {
       }
       $('#camera-state').textContent = 'Spread both palms to browse. Bring them together to fold the collection away'; return;
     }
-    const newGrab = grabIntent.update({ pinching: isPinching, open: hand.ratio >= .55 }, now);
+    const newGrab = grabIntent.update({ pinching: isPinching, open: hand.ratio >= .55, fullyOpen: hand.ratio >= .70 }, now);
     const controlInteraction = pageTurn.engaged;
     const activatedControl = pageTurn.update({ pinching: isPinching, target: control, blocked: controlsBlocked }, now);
     if (controlInteraction || pageTurn.engaged) {
       if (pageTurn.target && pageTurn.target === control) control.classList.add('gesture-armed');
       dwellSelection.cancel(); palmRotation.reset(); scissorCut.reset(); scaling = null; pinchHeld = isPinching;
       if (activatedControl && activateGestureControl(activatedControl)) {
-        dwellSelection.lock(`control:${activatedControl.id || activatedControl.getAttribute('aria-label')}`, now);
+        dwellSelection.capture(`control:${activatedControl.id || activatedControl.getAttribute('aria-label')}`);
       }
       return;
     }
@@ -789,7 +765,8 @@ function detectHands(now) {
       if (dragged) release();
       return;
     }
-    if (newGrab && !dragged && (!selectionLocked || (onCanvas && hovered?.id === selectedId))) {
+    const sameSource = card && dwellSelection.captured === `asset:${card.dataset.assetId}`;
+    if (newGrab && !controlsBlocked && !sameSource) {
       dwellSelection.cancel(); palmRotation.reset(); pinchStart(x, y);
     }
     const both = isPinching && other && other.pose !== 'fist' && other.ratio < (scaling ? .48 : .30) && dragged && Math.hypot(hand.x - other.x, hand.y - other.y) >= 60;
@@ -819,13 +796,17 @@ function detectHands(now) {
     }
     const insideTrash = dragged ? updateTrashZone(x, y) : false;
     const removeId = trashDrop.update({ itemId: dragged?.id, pinching: isPinching, inside: insideTrash }, now);
-    if (removeId) { removeDraggedItem(); grabIntent.afterDrop(now); controlsBlockedUntil = now + 350; pinchHeld = isPinching; dwellSelection.cancel(); palmRotation.reset(); return; }
+    if (removeId) { removeDraggedItem(); grabIntent.reset(); controlsBlockedUntil = now + 350; pinchHeld = isPinching; dwellSelection.cancel(); palmRotation.reset(); return; }
     if (!isPinching && dragged && !insideTrash) {
-      postDropTarget = dragged.id; lockSelection(dragged, `item:${dragged.id}`, now);
-      release(); grabIntent.afterDrop(now); controlsBlockedUntil = now + 350;
+      postDropTarget = dragged.id;
+      if (trayCard) dwellSelection.capture(`asset:${trayCard.dataset.assetId}`);
+      release();
     }
     pinchHeld = isPinching;
-    if (dragged) { dwellSelection.cancel(); palmRotation.reset(); scissorCut.reset(); return; }
+    if (dragged) {
+      dwellSelection.update({ target: trayCard ? `asset:${trayCard.dataset.assetId}` : null, blocked: true }, now);
+      palmRotation.reset(); scissorCut.reset(); return;
+    }
     const justDropped = items.find(item => item.id === postDropTarget);
     const scissorsPose = !isPinching && !other && hand.pose === 'peace';
     // A V already present at drop must be released or moved away before it can cut.
@@ -838,15 +819,13 @@ function detectHands(now) {
       showGestureFeedback({ x, y, progress: dwell.progress, remaining: dwell.remaining });
     }
     if (dwell.action) {
-      palmRotation.reset(); grabIntent.afterDrop(now);
+      palmRotation.reset();
       if (card) addItem(card.dataset.assetId, .61, .34);
       else if (control) activateGestureControl(control);
-      else if (hovered) { selectedId = hovered.id; lockSelection(hovered, key, now); refreshControls(); }
-      scatterStars(x, y, 12); $('#camera-state').textContent = 'Selected. Briefly locked to prevent a second selection';
-    } else if (dwell.remainingLock > 0) {
-      showGestureFeedback({ x, y, mode: 'locked', progress: dwell.remainingLock / dwellSelection.lockDuration });
+      else if (hovered) { selectedId = hovered.id; refreshControls(); }
+      scatterStars(x, y, 12); $('#camera-state').textContent = 'Selection complete';
     }
-    const target = current(), eligible = !isPinching && !other && onCanvas && target && !dwellSelection.isLocked(now);
+    const target = current(), eligible = !isPinching && !other && onCanvas && target;
     const rotating = eligible && hand.pose === 'open' && (hovered?.id === target.id || (!hovered && palmRotation.state?.itemId === target.id));
     const turn = palmRotation.update(rotating ? { itemId: target.id, label: hand.label, angle: hand.angle, rotation: target.rotation } : null);
     if (turn?.changed) { if (turn.started) remember(); target.rotation = turn.rotation; changed(); }
@@ -855,8 +834,8 @@ function detectHands(now) {
       ? { itemId: target.id, label: hand.label, x: x / width, y: y / height, gap: hand.scissorGap } : null, now);
     if (cut.progress > 0) showGestureFeedback({ x, y, mode: 'cut', progress: cut.progress });
     if (cut.action) {
-      removeSelected(); dwellSelection.lock(`cut:${cut.action}`, now); controlsBlockedUntil = now + 900;
-      grabIntent.afterDrop(now); scatterStars(x, y, 18); notify('Cutout removed. Undo restores it');
+      removeSelected(); controlsBlockedUntil = now + 900;
+      grabIntent.reset(); scatterStars(x, y, 18); notify('Cutout removed. Undo restores it');
     }
     if (!isPinching && !other && hand.pose === 'open' && onCanvas && !hovered && !rotating) scatterStars(x, y, 2);
   } catch { stopCamera(); $('#camera-state').textContent = 'Tracking paused. Restart it or use the mouse'; }
@@ -875,11 +854,9 @@ function drawItems(target, w, h, now, clarity, selection = true, forExport = fal
     target.globalAlpha = growth * clarity; target.shadowColor = '#26325c30'; target.shadowBlur = Math.min(w, h) * .012; target.shadowOffsetY = Math.min(w, h) * .006;
     target.drawImage(asset.image, -iw / 2, -ih / 2, iw, ih); target.shadowColor = 'transparent';
     if (selection && item.id === hoverItemId && item.id !== selectedId && !waking) {
-      const locked = item.id === selectedId && selectionFeedback?.itemId === item.id && now < selectionFeedback.until;
-      target.globalAlpha = locked ? .85 + Math.sin(now / 90) * .12 : .85;
-      target.strokeStyle = locked ? '#ffe3a1' : item.id === hoverItemId ? '#a7f3df' : '#fff7e8';
-      target.lineWidth = locked ? 2.5 : 1.5; target.setLineDash(locked ? [] : [5, 5]);
-      target.shadowColor = target.strokeStyle; target.shadowBlur = locked ? 18 : 5;
+      target.globalAlpha = .85; target.strokeStyle = '#a7f3df';
+      target.lineWidth = 1.5; target.setLineDash([5, 5]);
+      target.shadowColor = target.strokeStyle; target.shadowBlur = 5;
       target.strokeRect(-iw / 2 - 7, -ih / 2 - 7, iw + 14, ih + 14);
     }
     target.restore();
@@ -920,12 +897,11 @@ function refreshSelection() {
   $('#forward').disabled = hidden || items.at(-1) === item;
   $('#backward').disabled = hidden || items[0] === item;
   if (item) { $('#selected-name').textContent = assets.get(item.assetId).label; $('#selected-size').textContent = `${Math.round(item.size * 100)}% · ${Math.round(item.rotation * 180 / Math.PI)}°`; }
-  haloLayoutKey = ''; updateSelectionHalo(performance.now());
+  haloLayoutKey = ''; updateSelectionHalo();
 }
-function updateSelectionHalo(now) {
+function updateSelectionHalo() {
   const halo = $('#selection-halo'), item = current();
   if (halo.hidden || !item) return;
-  halo.classList.toggle('locked', dwellSelection.isLocked(now));
   const key = `${item.id}:${item.x.toFixed(4)}:${item.y.toFixed(4)}:${item.size.toFixed(4)}:${item.rotation.toFixed(3)}:${width}:${height}:${haloExpanded}:${document.body.className}:${$('#mood-menu').hidden}:${$('#gesture-guide').hidden}:${$('#material-groups').hidden}:${$('#webcam').hidden}:${$('#restore').hidden}`;
   if (key === haloLayoutKey) return;
   haloLayoutKey = key;
@@ -984,7 +960,6 @@ function animate(now) {
   const dt = Math.min((now - previous) / 1000, .05); previous = now;
   detectHands(now);
   const state = sequence.tick(now);
-  updateSelectionFeedback(now);
   if (state.completedWake) {
     clearTimeout(saveTimer); items = []; selectedId = null; history.length = 0; release(); sparks.length = 0; resetGestureState();
     notify('The dream has faded. Restore the draft or start again'); refreshControls();
@@ -996,7 +971,7 @@ function animate(now) {
     document.querySelectorAll('[data-phase]').forEach(el => el.setAttribute('aria-current', String(el.dataset.phase === state.stage)));
     refreshControls();
   }
-  updateSelectionHalo(now);
+  updateSelectionHalo();
   $('#world').style.filter = state.stage === 'waking' ? `blur(${(1 - state.clarity) * 12}px)` : 'none';
   sound.update(state.stage, state.clarity);
   skyMaterial.uniforms.top.value.lerp(new THREE.Color(THEMES[themeIndex].top), 1 - Math.exp(-dt * 1.4));

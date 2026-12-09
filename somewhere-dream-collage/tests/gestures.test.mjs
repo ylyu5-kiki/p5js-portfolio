@@ -18,7 +18,6 @@ test('放下后的多次开合抖动不会重新抓取，明确松手后可以�
   grab.update({ pinching: false, open: true }, 200);
   assert.equal(grab.update({ pinching: true, open: false }, 300), true);
   grab.update({ pinching: false, open: true }, 400);
-  grab.afterDrop(400);
   for (const time of [450, 550, 650, 800, 1000]) {
     grab.update({ pinching: false, open: true }, time);
     assert.equal(grab.update({ pinching: true, open: false }, time + 50), false);
@@ -26,6 +25,13 @@ test('放下后的多次开合抖动不会重新抓取，明确松手后可以�
   grab.update({ pinching: false, open: true }, 1100);
   grab.update({ pinching: false, open: true }, 1300);
   assert.equal(grab.update({ pinching: true, open: false }, 1400), true);
+});
+test('放下时明确张开手指，下一帧便可以再次捏住贴纸', () => {
+  const grab = new PinchGrabIntent();
+  for (const start of [0, 140]) {
+    grab.update({ pinching: false, open: true, fullyOpen: true }, start);
+    assert.equal(grab.update({ pinching: true, open: false }, start + 70), true);
+  }
 });
 test('手指没有明确分开时不能重新抓取，追踪重置后也要先松手', () => {
   const grab = new PinchGrabIntent();
