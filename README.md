@@ -9,5 +9,6 @@ Each artwork has its own folder and runnable index.html. The root index.html is 
 - [Collage](collage/)
 - [Hand Water](hand-water/)
 - [Manhattan Nights](manhattan/)
+- [Dream](https://ylyu5-kiki.github.io/p5js-portfolio/somewhere-dream-collage/?v=20261212-dream)
 
 Manhattan Nights includes the editable project.json.
