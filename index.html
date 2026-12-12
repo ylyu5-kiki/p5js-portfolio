@@ -1709,7 +1709,7 @@ body{background-color:var(--bg);background-image:radial-gradient(#d8c9c2 0.7px,t
 
     <main id="top" data-view="grid">
       <section id="work" class="portfolio-grid-view" aria-label="Selected work">
-        <div class="scrapbook-intro"><span class="scrapbook-label">YLYU5’S CREATIVE CODING JOURNAL · 2026</span><h1>A little code,<br><em>a lot of play.</em></h1><p>Portraits, particles & happy experiments.<br>Seven little worlds made with code — try them below.</p><div class="scrapbook-sticker">✳ made to play<span>move · click · explore</span></div></div><div class="project-grid" data-project-grid></div>
+        <div class="scrapbook-intro"><span class="scrapbook-label">YLYU5’S CREATIVE CODING JOURNAL · 2026</span><h1>A little code,<br><em>a lot of play.</em></h1><p>Portraits, particles & happy experiments.<br>Eight little worlds made with code — try them below.</p><div class="scrapbook-sticker">✳ made to play<span>move · click · explore</span></div></div><div class="project-grid" data-project-grid></div>
       </section>
 
       <section id="project-detail" class="portfolio-stage" aria-label="Project detail" hidden>
@@ -2421,8 +2421,8 @@ body{background-color:var(--bg);background-image:radial-gradient(#d8c9c2 0.7px,t
   };
 
   const loadContent = async () => {
-    const catalogUrl = new URL("content/projects.json", document.baseURI);
-    const response = await fetch(catalogUrl);
+    const catalogUrl = new URL("content/projects.json?v=20261212-dream", document.baseURI);
+    const response = await fetch(catalogUrl, { cache: "no-store" });
     if (!response.ok) throw new Error('Unable to load project catalog');
     const catalog = await response.json();
     const catalogDirectory = new URL(".", catalogUrl);
