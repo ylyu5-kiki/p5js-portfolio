@@ -1,4 +1,4 @@
-# Somewhere — a collage of dreams
+# Dream — a collage of dreams
 
 An image-only dream collage prototype. The canvas contains the background and your fragments. Controls use icons; English names are available through hover descriptions and accessibility labels. There are no visible titles, instructions, fragment names or stage captions. A short numeric countdown and progress rings provide feedback during hand selection.
 

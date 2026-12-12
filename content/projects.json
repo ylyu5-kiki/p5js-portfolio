@@ -111,6 +111,22 @@
       "summary": "An explorable New York nightscape with 15 buildings, city streets, and the East River.",
       "body": "An explorable New York nightscape with 15 buildings, city streets, and the East River.\n\nDrag to look around. Use WASD or arrow keys to move, Q/E to descend or ascend, Shift to move faster, and R to reset.\n\nThe editable project.json is included in the manhattan folder.",
       "liveUrl": "manhattan/"
+    },
+    {
+      "slug": "dream",
+      "index": "08",
+      "title": "Dream",
+      "meta": "p5.js · Three.js · MediaPipe · 2026",
+      "medium": "Gesture-controlled collage",
+      "year": "2026",
+      "series": "Interactive experiments",
+      "media": [
+        "../somewhere-dream-collage/assets/portfolio-cover.jpg"
+      ],
+      "alt": "Dream collage with a rainbow, floating staircase, vintage television, pink mushroom and flying goldfish",
+      "summary": "A dream world assembled from surreal image fragments through hand gestures.",
+      "body": "I love dreaming and the impossible ideas that appear in dreams. Dream turns those fragments into a collage world that visitors can arrange with their hands.\n\nOpen both palms to reveal the sticker collection. Hover over a picture for one second to add it. Pinch to pick up and move a sticker, turn your palm to rotate it, and pinch with both hands to resize it. A fist flips the selected sticker, and a scissors gesture removes it. The ring around a selected sticker provides layer controls.\n\nChoose a background paper to set the mood, save the collage as an image, then wake up and watch the dream fade. Mouse controls are also available.\n\nThe atmosphere uses Three.js, the ambient sound uses p5.sound, and MediaPipe tracks the hands. Open the artwork in a desktop browser and allow camera access to use gestures.",
+      "liveUrl": "somewhere-dream-collage/?v=20261212-dream"
     }
   ]
 }
